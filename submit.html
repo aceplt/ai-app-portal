@@ -5,6 +5,142 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Submit App — AI Create App News</title>
     <link rel="stylesheet" href="./style.css" />
+    <style>
+      .multi-select {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .multi-select label {
+        display: flex;
+        align-items: center;
+        font-size: 0.95rem;
+      }
+      .multi-select input[type="checkbox"] {
+        margin-right: 0.5rem;
+        cursor: pointer;
+      }
+      .selected-languages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+        min-height: 1.5rem;
+      }
+      .language-tag {
+        background: var(--color-primary);
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .language-tag button {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0;
+        line-height: 1;
+      }
+      .language-tag button:hover {
+        opacity: 0.8;
+      }
+      #languageDropdown {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid var(--color-border);
+        padding: 0.5rem;
+        background: white;
+        display: none;
+        position: absolute;
+        width: 100%;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        color: #000;
+      }
+      #languageDropdown label {
+        color: #000;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        flex-direction: row;
+      }
+      #languageDropdown input[type="checkbox"] {
+        accent-color: var(--color-primary);
+        margin-right: 0.5rem;
+        cursor: pointer;
+      }
+      #languageDropdown.open {
+        display: block;
+      }
+      .tags-dropdown-wrapper {
+        position: relative;
+        max-width: 300px;
+      }
+      #tagsDropdown {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid var(--color-border);
+        padding: 0.5rem;
+        background: white;
+        display: none;
+        position: absolute;
+        width: 100%;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        color: #000;
+      }
+      #tagsDropdown label {
+        color: #000;
+        display: flex;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        flex-direction: row;
+      }
+      #tagsDropdown input[type="checkbox"] {
+        margin-right: 0.5rem;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+      }
+      #tagsDropdown.open {
+        display: block;
+      }
+      .tag-tag {
+        background: var(--color-primary);
+        color: white;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .tag-tag button {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 0.85rem;
+        padding: 0;
+        line-height: 1;
+      }
+      .tag-tag button:hover {
+        opacity: 0.8;
+      }
+      .selected-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.3rem;
+        margin-left: 1rem;
+        min-height: 1.2rem;
+        justify-content: flex-start;
+      }
+    </style>
   </head>
   <body>
     <header class="topbar">
@@ -37,19 +173,68 @@
             <textarea name="description" class="textarea" rows="4" required></textarea>
           </label>
 
-          <label>
-            Languages (comma-separated)
-            <input name="languages" class="input" placeholder="Python, HTML, C++" required />
-          </label>
+          <div class="language-dropdown-wrapper">
+            <label>
+              Languages
+              <button type="button" id="languageButton" class="input" style="text-align: left; cursor: pointer; padding: 0.5rem;">Select programming languages...</button>
+            </label>
+            <div id="languageDropdown">
+              <label><input type="checkbox" value="Python" /> Python</label>
+              <label><input type="checkbox" value="JavaScript" /> JavaScript</label>
+              <label><input type="checkbox" value="TypeScript" /> TypeScript</label>
+              <label><input type="checkbox" value="Java" /> Java</label>
+              <label><input type="checkbox" value="C++" /> C++</label>
+              <label><input type="checkbox" value="C#" /> C#</label>
+              <label><input type="checkbox" value="Go" /> Go</label>
+              <label><input type="checkbox" value="Rust" /> Rust</label>
+              <label><input type="checkbox" value="PHP" /> PHP</label>
+              <label><input type="checkbox" value="Ruby" /> Ruby</label>
+              <label><input type="checkbox" value="Swift" /> Swift</label>
+              <label><input type="checkbox" value="Kotlin" /> Kotlin</label>
+              <label><input type="checkbox" value="R" /> R</label>
+              <label><input type="checkbox" value="Julia" /> Julia</label>
+              <label><input type="checkbox" value="Scala" /> Scala</label>
+              <label><input type="checkbox" value="Haskell" /> Haskell</label>
+              <label><input type="checkbox" value="Clojure" /> Clojure</label>
+              <label><input type="checkbox" value="Elixir" /> Elixir</label>
+              <label><input type="checkbox" value="Erlang" /> Erlang</label>
+              <label><input type="checkbox" value="HTML" /> HTML</label>
+              <label><input type="checkbox" value="CSS" /> CSS</label>
+              <label><input type="checkbox" value="SQL" /> SQL</label>
+              <label><input type="checkbox" value="Dockerfile" /> Dockerfile</label>
+              <label><input type="checkbox" value="Shell" /> Shell</label>
+              <label><input type="checkbox" value="Bash" /> Bash</label>
+              <label><input type="checkbox" value="Perl" /> Perl</label>
+              <label><input type="checkbox" value="Lua" /> Lua</label>
+              <label><input type="checkbox" value="Dart" /> Dart</label>
+              <label><input type="checkbox" value="Groovy" /> Groovy</label>
+            </div>
+            <div id="selectedLanguages" class="selected-languages"></div>
+            <input type="hidden" name="languages" id="languagesInput" />
+          </div>
 
-          <label>
-            Tags (comma-separated)
-            <input name="tags" class="input" placeholder="web app, bot, game" />
-          </label>
+          <div class="tags-dropdown-wrapper">
+            <label>
+              Tags
+              <button type="button" id="tagsButton" class="input" style="text-align: left; cursor: pointer; padding: 0.5rem;">Select tags...</button>
+            </label>
+            <div id="tagsDropdown">
+              <label><input type="checkbox" value="web app" /> Web App</label>
+              <label><input type="checkbox" value="bot" /> Bot</label>
+              <label><input type="checkbox" value="plugin" /> Plugin</label>
+              <label><input type="checkbox" value="game" /> Game</label>
+            </div>
+            <div id="selectedTags" class="selected-tags"></div>
+            <input type="hidden" name="tags" id="tagsInput" />
+          </div>
 
           <label>
             GitHub URL
-            <input name="githubUrl" class="input" type="text" placeholder="github.com/<owner>/<repo> (or https://github.com/...)" />
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <input name="githubUrl" id="githubUrl" class="input" type="text" placeholder="github.com/<owner>/<repo>" style="flex: 1;" />
+              <button type="button" id="verifyBtn" class="btn btn-ghost" style="padding: 0.5rem 1rem;">Verify</button>
+              <span id="verifyCheck" style="display: none; font-size: 1.2rem;"></span>
+            </div>
           </label>
 
           <label>
@@ -86,6 +271,116 @@
         <div class="muted">© <span id="year"></span> AI Create App News</div>
       </footer>
     </main>
+
+    <script>
+      // Language selection management
+      const languageButton = document.getElementById('languageButton');
+      const languageDropdown = document.getElementById('languageDropdown');
+      const selectedLanguagesDiv = document.getElementById('selectedLanguages');
+      const languagesInput = document.getElementById('languagesInput');
+      
+      let selectedLanguages = new Set();
+
+      // Toggle language dropdown
+      languageButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        languageDropdown.classList.toggle('open');
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.language-dropdown-wrapper') && !e.target.closest('.tags-dropdown-wrapper')) {
+          languageDropdown.classList.remove('open');
+          tagsDropdown.classList.remove('open');
+        }
+      });
+
+      // Handle language selection
+      const checkboxes = languageDropdown.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            // Uncheck all others
+            checkboxes.forEach(cb => {
+              if (cb !== e.target) cb.checked = false;
+            });
+            selectedLanguages.clear();
+            selectedLanguages.add(e.target.value);
+          } else {
+            selectedLanguages.delete(e.target.value);
+          }
+          updateSelectedLanguagesDisplay();
+        });
+      });
+
+      function updateSelectedLanguagesDisplay() {
+        selectedLanguagesDiv.innerHTML = '';
+        selectedLanguages.forEach(lang => {
+          const tag = document.createElement('div');
+          tag.className = 'language-tag';
+          tag.innerHTML = `${lang} <button type="button" data-lang="${lang}">&times;</button>`;
+          tag.querySelector('button').addEventListener('click', (e) => {
+            e.preventDefault();
+            selectedLanguages.delete(lang);
+            const checkbox = document.querySelector(`#languageDropdown input[value="${lang}"]`);
+            if (checkbox) checkbox.checked = false;
+            updateSelectedLanguagesDisplay();
+          });
+          selectedLanguagesDiv.appendChild(tag);
+        });
+        languagesInput.value = Array.from(selectedLanguages).join(', ');
+      }
+
+      // GitHub security verification is wired up in app.js (onSubmitPage),
+      // since it needs module-scoped helpers (fetchGitHubSecurity, etc).
+      const tagsDropdown = document.getElementById('tagsDropdown');
+      const selectedTagsDiv = document.getElementById('selectedTags');
+      const tagsInput = document.getElementById('tagsInput');
+      
+      let selectedTags = new Set();
+
+      // Toggle tags dropdown
+      tagsButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        tagsDropdown.classList.toggle('open');
+      });
+
+      // Handle tags selection
+      const tagCheckboxes = tagsDropdown.querySelectorAll('input[type="checkbox"]');
+      tagCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            // Uncheck all others
+            tagCheckboxes.forEach(cb => {
+              if (cb !== e.target) cb.checked = false;
+            });
+            selectedTags.clear();
+            selectedTags.add(e.target.value);
+          } else {
+            selectedTags.delete(e.target.value);
+          }
+          updateSelectedTagsDisplay();
+        });
+      });
+
+      function updateSelectedTagsDisplay() {
+        selectedTagsDiv.innerHTML = '';
+        selectedTags.forEach(tag => {
+          const tagEl = document.createElement('div');
+          tagEl.className = 'tag-tag';
+          tagEl.innerHTML = `${tag} <button type="button" data-tag="${tag}">&times;</button>`;
+          tagEl.querySelector('button').addEventListener('click', (e) => {
+            e.preventDefault();
+            selectedTags.delete(tag);
+            const checkbox = document.querySelector(`#tagsDropdown input[value="${tag}"]`);
+            if (checkbox) checkbox.checked = false;
+            updateSelectedTagsDisplay();
+          });
+          selectedTagsDiv.appendChild(tagEl);
+        });
+        tagsInput.value = Array.from(selectedTags).join(', ');
+      }
+    </script>
 
     <script type="module" src="./app.js"></script>
   </body>

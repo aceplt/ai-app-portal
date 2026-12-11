@@ -80,7 +80,9 @@ const STORAGE_REVIEWED_KEY = 'aicn_reviewed';
 const STORAGE_API_BASE_URL_KEY = 'aicn_api_base_url';
 const STORAGE_ADMIN_KEY = 'aicn_admin_key';
 
-const DEFAULT_WORKER_BASE = 'https://aicreateappnews-backend.automatic-beetle.workers.dev';
+const DEFAULT_WORKER_BASE = 'https://discounted-thinks-frequently-partial.trycloudflare.com';
+
+const GITHUB_LANGUAGES = ["1C Enterprise", "4D", "ABAP", "ABAP CDS", "AGS Script", "AIDL", "AL", "ALGOL", "AMPL", "ANTLR", "APL", "ARM Assembly", "ASL", "ASP.NET", "ATS", "ActionScript", "Ada", "Agda", "Aiken", "Aleo", "Alloy", "Alpine Abuild", "AngelScript", "Answer Set Programming", "Apex", "Apollo Guidance Computer", "AppleScript", "Arc", "ArkTS", "AspectJ", "Assembly", "Asymptote", "Augeas", "AutoHotkey", "AutoIt", "AviSynth", "Awk", "B", "B (Formal Method)", "B4X", "BAML", "BASIC", "BBC BASIC", "BQN", "Ballerina", "Batchfile", "Beef", "Befunge", "Bend", "Berry", "BibTeX Style", "Bicep", "Bison", "BitBake", "BlitzBasic", "BlitzMax", "Bluespec", "Bluespec BH", "Boo", "Boogie", "Brainfuck", "BrighterScript", "Brightscript", "C", "C#", "C++", "C2hs Haskell", "C3", "CAP CDS", "CLIPS", "CMake", "COBOL", "CQL", "CUE", "CWeb", "Cadence", "Cairo", "Cairo Zero", "CameLIGO", "Cangjie", "Cap'n Proto", "Carbon", "CartoCSS", "Cedar", "Ceylon", "Chapel", "Charity", "ChucK", "Circom", "Cirru", "Clarion", "Clarity", "Classic ASP", "Clean", "Click", "Clojure", "Clue", "CodeQL", "CoffeeScript", "ColdFusion", "ColdFusion CFC", "Common Lisp", "Common Workflow Language", "Compact", "Component Pascal", "Cool", "Crystal", "Csound", "Csound Document", "Csound Score", "Cuda", "Curry", "Cycript", "Cypher", "Cython", "D", "DAX", "DIGITAL Command Language", "DM", "DTrace", "Dafny", "Dart", "Daslang", "DataWeave", "DenizenScript", "Dhall", "Dockerfile", "Dogescript", "Dune", "Dylan", "E", "ECL", "ECLiPSe", "EQ", "Earthly", "EasyCrypt", "EdgeQL", "Eiffel", "Elixir", "Elm", "Elvish", "Elvish Transcript", "Emacs Lisp", "EmberScript", "Erlang", "Euphoria", "F#", "F*", "FIRRTL", "FLUX", "FPP", "Factor", "Fancy", "Fantom", "Faust", "Fennel", "Filebench WML", "Filterscript", "Flix", "Fluent", "Forth", "Fortran", "Fortran Free Form", "FreeBASIC", "FreeMarker", "Frege", "Futhark", "G-code", "GAML", "GAMS", "GAP", "GCC Machine Description", "GDB", "GDScript", "GDShader", "GLSL", "GSC", "Game Maker Language", "Genero 4gl", "Genie", "Genshi", "Gentoo Ebuild", "Gentoo Eclass", "Gherkin", "Gleam", "Glimmer JS", "Glimmer TS", "Glyph", "Gno", "Gnuplot", "Go", "Golo", "Goose", "Gosu", "Grace", "Grammatical Framework", "Groovy", "Groovy Server Pages", "HCL", "HIP", "HLSL", "Hack", "Harbour", "Hare", "Haskell", "Haxe", "HiveQL", "HolyC", "Hurl", "Hy", "HyPhy", "IDL", "IGOR Pro", "IL Assembly", "ISPC", "Idris", "ImHex Pattern Language", "ImageJ Macro", "Imba", "Inform 7", "Ink", "Inno Setup", "Io", "Ioke", "Isabelle", "Isabelle ROOT", "J", "JASS", "JCL", "JFlex", "JSONiq", "Jac", "Jai", "Janet", "Jasmin", "Java", "Java Server Pages", "Java Template Engine", "JavaScript", "JavaScript+ERB", "JetBrains MPS", "Jison", "Jison Lex", "Jolie", "Jsonnet", "Julia", "Julia REPL", "Just", "KCL", "KFramework", "KRL", "Kaitai Struct", "KakouneScript", "KerML", "KerboScript", "KoLmafia ASH", "Koka", "Kotlin", "LFE", "LLVM", "LLVM TableGen", "LOLCODE", "LSL", "LabVIEW", "Lambdapi", "Langium", "Lasso", "Lean", "Lean 4", "Leo", "Lex", "LigoLANG", "LilyPond", "Limbo", "Linear Programming", "Linker Script", "Liquidsoap", "Literate Agda", "Literate CoffeeScript", "Literate Haskell", "LiveCode Script", "LiveScript", "Lobster", "Logos", "Logtalk", "LookML", "LoomScript", "Lua", "Luau", "M", "M4", "M4Sugar", "MATLAB", "MAXScript", "METAFONT", "MLIR", "MQL4", "MQL5", "MUF", "Macaulay2", "Makefile", "Mako", "Mathematical Programming System", "Max", "MeTTa", "Mercury", "Meson", "MetaPost", "Metal", "MiniD", "MiniScript", "MiniZinc", "Mint", "Mirah", "Modelica", "Modula-2", "Modula-3", "Module Management System", "Mojo", "Monkey", "Monkey C", "Moocode", "MoonBit", "MoonScript", "Motoko", "Motorola 68K Assembly", "Move", "Myghty", "NASL", "NCL", "NMODL", "NSIS", "NWScript", "Nasal", "Nearley", "Nemerle", "NetLinx", "NetLinx+ERB", "NetLogo", "NewLisp", "Nextflow", "Nickel", "Nim", "Nit", "Nix", "Noir", "Nu", "NumPy", "Nushell", "OCaml", "OMNeT++ MSG", "OMNeT++ NED", "Oberon", "ObjectScript", "Objective-C", "Objective-C++", "Objective-J", "Odin", "Omgrofl", "Opa", "Opal", "Open Policy Agent", "OpenCL", "OpenEdge ABL", "OpenQASM", "OpenRC runscript", "OpenSCAD", "OverPy", "OverpassQL", "Ox", "Oxygene", "Oz", "P4", "PDDL", "PEG.js", "PHP", "PLSQL", "PLpgSQL", "POV-Ray SDL", "Pact", "Pan", "Papyrus", "Parrot", "Parrot Assembly", "Parrot Internal Representation", "Pascal", "Pawn", "Pep8", "Perl", "PicoLisp", "PigLatin", "Pike", "Pkl", "PogoScript", "Polar", "Pony", "Portugol", "Power Query", "PowerBuilder", "PowerShell", "Praat", "Pro*C", "Processing", "Procfile", "Prolog", "Promela", "Propeller Spin", "Puppet", "PureBasic", "PureScript", "Pyret", "Python", "Python console", "Q#", "QML", "QMake", "Qt Script", "Quake", "QuakeC", "QuickBASIC", "Quint", "R", "RAScript", "REALbasic", "REXX", "RPC", "RPGLE", "Racket", "Ragel", "Raku", "Rascal", "ReScript", "Reason", "ReasonLIGO", "Rebol", "Red", "Redcode", "Redscript", "Ren'Py", "RenderScript", "Rez", "Rhai", "Ring", "RobotFramework", "Roc", "Rocq Prover", "Rouge", "RouterOS Script", "Ruby", "Rust", "SAS", "SIP", "SMT", "SQF", "SQLPL", "SWIG", "Sage", "Sail", "Salt", "Scala", "Scenic", "Scheme", "Scilab", "Self", "ShaderLab", "Shell", "ShellSession", "Shen", "Sieve", "Singularity", "Slang", "Slash", "Slice", "SmPL", "Smali", "Smalltalk", "Smarty", "Smithy", "Snakemake", "Solidity", "SourcePawn", "Squirrel", "Stan", "Standard ML", "Starlark", "Stata", "SuperCollider", "SurrealQL", "Sway", "Swift", "SysML", "SystemVerilog", "TI Program", "TL-Verilog", "TLA", "TSQL", "TSRX", "TSX", "TXL", "Tact", "Talon", "Tape", "Tcl", "Tcsh", "Teal", "Terra", "Thrift", "Toit", "Tolk", "Turing", "TypeScript", "TypeSpec", "Typst", "Uiua", "Unified Parallel C", "Unix Assembly", "Uno", "UnrealScript", "Untyped Plutus Core", "UrWeb", "V", "VBA", "VBScript", "VCL", "VHDL", "Vala", "Verilog", "Verse", "Vim script", "Visual Basic .NET", "Visual Basic 6.0", "Volt", "Vyper", "WDL", "WESL", "WGSL", "WebAssembly", "WebIDL", "Whiley", "Witcher Script", "Wolfram Language", "Wollok", "Wren", "X10", "XC", "XProc", "XQuery", "XS", "XSLT", "Xmake", "Xojo", "Xonsh", "Xtend", "YARA", "Yacc", "Yul", "ZAP", "ZIL", "Zeek", "ZenScript", "Zephir", "Zig", "Zimpl", "eC", "fish", "hoon", "jq", "mIRC Script", "mcfunction", "mupad", "nesC", "ooc", "q", "sed", "ucode", "wisp", "xBase"];
 
 function getApiBaseUrl() {
   const stored = String(localStorage.getItem(STORAGE_API_BASE_URL_KEY) || '').trim();
@@ -467,6 +469,18 @@ function renderNews(list, container) {
   });
 }
 
+// Object identity provenance is never serialized into local drafts.
+const serverListings = new WeakSet();
+
+function verificationBadge(item) {
+  if (!serverListings.has(item) || item.verification_status !== 'passed' ||
+      !/^[a-f0-9]{40}$/i.test(item.verification_sha || '') ||
+      !item.verification_checked_at || !Number.isFinite(Date.parse(item.verification_checked_at))) return null;
+  return el('span', { class: 'badge', style: 'background:#16a34a;color:#fff' }, [
+    `GitHub checks passed · ${item.verification_checked_at} · SHA ${item.verification_sha}`
+  ]);
+}
+
 function renderApps(list, container, { enableLikes = true, onLike = null, onReview = null } = {}) {
   container.innerHTML = '';
 
@@ -491,6 +505,8 @@ function renderApps(list, container, { enableLikes = true, onLike = null, onRevi
 
     const badges = el('div', { class: 'badges' });
     badges.appendChild(el('span', { class:'badge' }, [app.status === 'approved' ? 'Approved' : 'Pending']));
+    const ciBadge = verificationBadge(app);
+    if (ciBadge) badges.appendChild(ciBadge);
 
     const rs = getReviewStats(app.id);
     if (rs.count > 0) {
@@ -685,7 +701,9 @@ async function fetchBackendApps() {
     const res = await fetch(base + '/api/apps?status=approved&limit=100');
     if (!res.ok) return [];
     const data = await res.json().catch(() => ({}));
-    return Array.isArray(data?.items) ? data.items : [];
+    const items = Array.isArray(data?.items) ? data.items : [];
+    items.forEach(item => serverListings.add(item));
+    return items;
   } catch {
     return [];
   }
@@ -734,7 +752,8 @@ async function onAppsPage() {
   for (const a of backendApproved) {
     if (!knownIds.has(a.id)) {
       knownIds.add(a.id);
-      allMerged.push({ ...a, status: 'approved' });
+      a.status = 'approved';
+      allMerged.push(a);
     }
   }
   for (const a of approved) {
@@ -750,9 +769,10 @@ async function onAppsPage() {
     }
   }
 
-  const allLangs = uniq(allMerged.flatMap(a => a.languages || [])).sort();
-  for (const l of allLangs) {
-    if (!Array.from(lang?.options || []).some(o => o.value === l)) {
+  // Populate language filter with GitHub languages
+  if (lang) {
+    lang.innerHTML = '<option value="">All languages</option>';
+    for (const l of GITHUB_LANGUAGES) {
       const opt = document.createElement('option');
       opt.value = l;
       opt.textContent = l;
@@ -838,8 +858,92 @@ function onSubmitPage() {
   const status = document.getElementById('submitStatus');
   if (!form || !status) return;
 
+  // --- Real GitHub CI check (the only source of truth for approval) ---
+  // Calls /api/ci-check, which runs the exact same verifyRepository() logic
+  // the backend uses to gate /api/admin/approve and auto-approve. Green only
+  // when GitHub's own Check Runs/Statuses/Suites/Actions all report success.
+  const verifyBtn = document.getElementById('verifyBtn');
+  const verifyCheck = document.getElementById('verifyCheck');
+  const githubUrlInput = document.getElementById('githubUrl');
+  let githubVerified = false;
+
+  function setVerifyUi(state, message) {
+    if (!verifyCheck) return;
+    verifyCheck.style.display = 'inline';
+    if (state === 'pending') {
+      verifyCheck.textContent = '⏳';
+      verifyCheck.title = 'Checking...';
+    } else if (state === 'pass') {
+      verifyCheck.textContent = '✅';
+      verifyCheck.style.color = '#16a34a';
+      verifyCheck.title = message || 'GitHub CI checks passed';
+    } else {
+      verifyCheck.textContent = '❌';
+      verifyCheck.style.color = '#dc2626';
+      verifyCheck.title = message || 'GitHub CI checks did not pass';
+    }
+  }
+
+  async function fetchCiCheck(githubUrl) {
+    try {
+      const apiBase = String(getApiBaseUrl() || '').trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+      const res = await fetch(apiBase + '/api/ci-check?githubUrl=' + encodeURIComponent(githubUrl), {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.ok) return { ok: false, error: data?.error || 'failed' };
+      return { ok: true, verification: data.verification };
+    } catch (e) {
+      return { ok: false, error: 'network/worker not connected' };
+    }
+  }
+
+  if (verifyBtn && githubUrlInput) {
+    verifyBtn.addEventListener('click', async () => {
+      const rawUrl = githubUrlInput.value.trim();
+      githubVerified = false;
+      if (!rawUrl) {
+        setVerifyUi('fail', 'Enter a GitHub URL first');
+        return;
+      }
+
+      const githubUrl = normalizeGitHubRepoInput(rawUrl);
+      setVerifyUi('pending');
+
+      const result = await fetchCiCheck(githubUrl);
+      if (!result.ok) {
+        setVerifyUi('fail', result.error || 'Could not reach GitHub CI check');
+        return;
+      }
+
+      const v = result.verification;
+      if (v.status === 'passed') {
+        githubVerified = true;
+        setVerifyUi('pass', `GitHub checks passed (${v.checks} checks, ${v.statuses} statuses) · SHA ${v.sha}`);
+      } else {
+        setVerifyUi('fail', `GitHub CI not passing: ${v.reason}`);
+      }
+    });
+
+    // Re-require verification if the URL changes after a check.
+    githubUrlInput.addEventListener('input', () => {
+      if (githubVerified) {
+        githubVerified = false;
+        if (verifyCheck) verifyCheck.style.display = 'none';
+      }
+    });
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+
+    // Only accept submissions with a green check mark (real GitHub CI, verified again server-side on approval).
+    if (!githubVerified) {
+      status.textContent = '❌ Please click "Verify" and get a green check mark (GitHub CI passing) before submitting.';
+      return;
+    }
 
     const fd = new FormData(form);
 

@@ -4,4 +4,5 @@ node_modules
 backend/.wrangler/
 backend/worker-configuration.d.ts
 worker-configuration.d.ts
+*.log
 

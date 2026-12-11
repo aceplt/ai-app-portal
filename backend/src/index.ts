@@ -8,12 +8,14 @@ import {
   listPendingSubmissions,
   listSubmissionsWithLikes,
   setSubmissionStatus,
+  verifySubmission,
   submissionExists,
   upsertLike,
   upsertVote,
   voteCount
 } from './db';
 import { getGitHubSecuritySignal } from './github';
+import { parseRepository, verifyRepository } from './ci';
 
 type Json = Record<string, any>;
 
@@ -32,8 +34,8 @@ function json(body: any, init: ResponseInit = {}): Response {
 
 function checkAdminAuth(request: Request, env: any): boolean {
   const configuredKey = String(env.ADMIN_KEY || env.ADMIN_SECRET || '').trim();
-  // If no admin key configured in Worker env, allow access in dev/demo mode
-  if (!configuredKey) return true;
+  // Fail closed, including dev/demo: moderation requires a configured secret.
+  if (!configuredKey) return false;
 
   const authHeader = request.headers.get('authorization') || '';
   const customHeader = request.headers.get('x-admin-key') || '';
@@ -99,6 +101,20 @@ export default {
       });
     }
 
+    // --- CI check (the real, only source of truth for approval) ---
+    // Same verifyRepository() logic used by /api/admin/approve and auto-approve:
+    // reads GitHub's own Check Runs / Statuses / Check Suites / Actions runs for
+    // the repo's current default-branch HEAD. No DB/submission required, so the
+    // submit page can show a live green/red check before the app even exists.
+    if (request.method === 'GET' && pathname === '/api/ci-check') {
+      const githubUrl = String(searchParams.get('githubUrl') || '');
+      const repository = parseRepository(githubUrl);
+      if (!repository) return json({ ok: false, error: 'invalid_github_repository' }, { status: 400 });
+
+      const verification = await verifyRepository(repository.url, env.GITHUB_TOKEN || '');
+      return json({ ok: true, repo: repository.url, verification });
+    }
+
     // --- Apps (approved list / directory with real like counts) ---
     if (request.method === 'GET' && pathname === '/api/apps') {
       const limit = Number(searchParams.get('limit') || 20);
@@ -107,6 +123,7 @@ export default {
       }
 
       const status = String(searchParams.get('status') || 'approved');
+      if (status !== 'approved' && !checkAdminAuth(request, env)) return json({ ok: false, error: 'unauthorized' }, { status: 401 });
       try {
         const items = await listSubmissionsWithLikes(env.DB, status, limit);
         return json({ items, limit });
@@ -171,7 +188,9 @@ export default {
         : [];
       const tags = rawTags.map((s: any) => String(s).trim()).filter(Boolean).join(',');
 
-      const githubUrl = body.githubUrl ? String(body.githubUrl).trim() : null;
+      const repository = parseRepository(body.githubUrl);
+      if (!repository) return json({ ok: false, error: 'invalid_github_repository' }, { status: 400 });
+      const githubUrl = repository.url;
       const demoUrl = body.demoUrl ? String(body.demoUrl).trim() : null;
       const author = String(body.author || 'unknown').trim();
 
@@ -184,19 +203,11 @@ export default {
         : new Date().toISOString().slice(0, 10);
 
       try {
-        await env.DB.prepare(
+        const inserted = await env.DB.prepare(
           `INSERT INTO submissions
             (id, name, description, languages, tags, githubUrl, demoUrl, screenshotDataUrl, author, submittedAt, status)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')
-           ON CONFLICT(id) DO UPDATE SET
-             name = excluded.name,
-             description = excluded.description,
-             languages = excluded.languages,
-             tags = excluded.tags,
-             githubUrl = excluded.githubUrl,
-             demoUrl = excluded.demoUrl,
-             screenshotDataUrl = coalesce(excluded.screenshotDataUrl, submissions.screenshotDataUrl),
-             author = excluded.author`
+           ON CONFLICT(id) DO NOTHING`
         ).bind(
           submissionId,
           name,
@@ -210,7 +221,9 @@ export default {
           submittedAt
         ).run();
 
-        return json({ ok: true, submissionId });
+        if (!inserted.meta.changes) return json({ ok: false, error: 'duplicate_submission_id' }, { status: 409 });
+        const result = await verifySubmission(env.DB, submissionId, env.GITHUB_TOKEN || '');
+        return json({ ok: true, submissionId, status: 'pending', verification: result.verification });
       } catch (e: any) {
         return json({ ok: false, error: 'd1_insert_submission_failed', details: String(e?.message || e) }, { status: 500 });
       }
@@ -276,17 +289,17 @@ export default {
           ? requestedThreshold
           : Number(env.MIN_LIKES || 5);
 
-        const changed = await autoApproveByLikes(env.DB, threshold);
+        const changed = await autoApproveByLikes(env.DB, threshold, env.GITHUB_TOKEN || '');
         return json({ ok: true, changed, threshold });
       }
 
-      if (request.method === 'POST' && pathname === '/api/admin/approve') {
+      if (request.method === 'POST' && (pathname === '/api/admin/approve' || pathname === '/api/admin/verify')) {
         const body = (await request.json().catch(() => ({}))) as Json;
         const id = String(body.id || '');
         if (!id) return json({ ok: false, error: 'missing id' }, { status: 400 });
 
-        const success = await setSubmissionStatus(env.DB, id, 'approved');
-        return json({ ok: success, id, status: 'approved' });
+        const result = await verifySubmission(env.DB, id, env.GITHUB_TOKEN || '', pathname === '/api/admin/approve');
+        return json(result, { status: result.httpStatus });
       }
 
       if (request.method === 'POST' && pathname === '/api/admin/reject') {
@@ -317,9 +330,18 @@ export default {
   },
 
   async scheduled(controller: ScheduledController, env: any, ctx: ExecutionContext) {
-    if (controller.cron === 'ingest_news') {
-      const now = new Date().toISOString();
-      console.log(`[ingest_news] scheduled tick at ${now}. Sources:`, NEWS_SOURCES.map(s => s.id));
+    const now = new Date().toISOString();
+    console.log(`[scheduled] tick at ${now}`);
+    
+    // Auto-approve apps that meet the like threshold
+    if (env.DB) {
+      const threshold = Number(env.MIN_LIKES || 5);
+      try {
+        const changed = await autoApproveByLikes(env.DB, threshold, env.GITHUB_TOKEN || '');
+        console.log(`[auto-approve] changed: ${changed}, threshold: ${threshold}`);
+      } catch (e: any) {
+        console.error(`[auto-approve] failed: ${e?.message || e}`);
+      }
     }
   }
 };

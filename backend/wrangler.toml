@@ -1,6 +1,7 @@
 name = "aicreateappnews-backend"
 main = "src/index.ts"
 compatibility_date = "2026-11-11"
+compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
 
 [triggers]
@@ -8,5 +9,5 @@ crons = ["0 */6 * * *"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "aicreateappnews"
-database_id = "aicreateappnews"
+database_name = "aircreatenewsapp-db"
+database_id = "162e47f0-c3b1-4cea-b77a-3b14506bd83d"

@@ -1,4 +1,22 @@
 import type { D1Database } from '@cloudflare/workers-types';
+import { verifyRepository } from './ci';
+
+// The only approval writer: always re-fetch GitHub, then atomically compare the
+// repository and moderation state read before network I/O. Never accept client CI.
+export async function verifySubmission(db: D1Database, id: string, token = '', approve = false) {
+  const row = await db.prepare('SELECT id, githubUrl, status FROM submissions WHERE id = ?').bind(id).first<any>();
+  if (!row) return { ok: false, error: 'not_found', httpStatus: 404 };
+  if (approve && row.status !== 'pending') return { ok: false, error: 'not_pending', httpStatus: 409 };
+  const verification = await verifyRepository(row.githubUrl, token);
+  const status = approve && verification.status === 'passed' ? 'approved' : row.status;
+  const saved = await db.prepare(`UPDATE submissions SET status = ?, verification_status = ?, verification_sha = ?, verification_checked_at = ?, verification_reason = ?, verification_details = ? WHERE id = ? AND githubUrl IS ? AND status = ?`).bind(
+    status, verification.status, verification.sha, verification.checkedAt, verification.reason,
+    JSON.stringify({ checks: verification.checks, statuses: verification.statuses, details: verification.details }), id, row.githubUrl, row.status
+  ).run();
+  if (!saved.meta.changes) return { ok: false, error: 'submission_changed_retry', httpStatus: 409 };
+  if (approve && verification.status !== 'passed') return { ok: false, error: 'github_ci_required', verification, httpStatus: 409 };
+  return { ok: true, id, status, verification, httpStatus: 200 };
+}
 
 export type SubmissionRow = {
   id: string;
@@ -42,6 +60,11 @@ export async function listSubmissionsWithLikes(
     author: r.author,
     submittedAt: r.submittedAt,
     status: r.status,
+    verification_status: r.verification_status || null,
+    verification_sha: r.verification_sha || null,
+    verification_checked_at: r.verification_checked_at || null,
+    verification_reason: r.verification_reason || null,
+    verification_details: r.verification_details ? JSON.parse(r.verification_details) : null,
     likes: Number(r.likes || 0)
   }));
 }
@@ -58,21 +81,20 @@ export async function submissionExists(db: D1Database, id: string): Promise<bool
   return !!res;
 }
 
-export async function autoApproveByLikes(db: D1Database, threshold: number): Promise<number> {
-  // Approve submissions with likes (votes) >= threshold
-  const res = await db.prepare(
-    `UPDATE submissions
-     SET status = 'approved'
-     WHERE status = 'pending'
-       AND id IN (
-         SELECT submissionId
-         FROM votes
-         GROUP BY submissionId
-         HAVING COUNT(*) >= ?
-       )`
-  ).bind(threshold).run();
-
-  return (res.meta as any)?.changes ?? 0;
+export async function autoApproveByLikes(db: D1Database, threshold: number, token = ''): Promise<number> {
+  if (!Number.isFinite(threshold) || threshold < 1) return 0;
+  // Two candidates bound GitHub + D1 subrequests below the Worker free-tier cap.
+  // Least recently checked first prevents permanently-red entries starving others.
+  const candidates = await db.prepare(`SELECT s.id FROM submissions s
+    JOIN votes v ON v.submissionId = s.id WHERE s.status = 'pending'
+    GROUP BY s.id HAVING COUNT(*) >= ?
+    ORDER BY COALESCE(s.verification_checked_at, ''), s.id LIMIT 2`).bind(threshold).all();
+  let changed = 0;
+  for (const row of candidates.results as any[]) {
+    const result = await verifySubmission(db, row.id, token, true);
+    if (result.ok) changed++;
+  }
+  return changed;
 }
 
 export const autoApproveByVotes = autoApproveByLikes;
@@ -98,8 +120,9 @@ export const voteCount = likeCount;
 export async function setSubmissionStatus(
   db: D1Database,
   id: string,
-  status: 'approved' | 'rejected' | 'pending'
+  status: 'rejected' | 'pending'
 ): Promise<boolean> {
+  if (status !== 'rejected' && status !== 'pending') throw new Error('Use verified approval');
   const res = await db.prepare(
     `UPDATE submissions SET status = ? WHERE id = ?`
   ).bind(status, id).run();
