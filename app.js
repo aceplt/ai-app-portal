@@ -89,6 +89,9 @@ const PORTAL_LANGUAGES = [
   'TypeScript',
   'Python',
   'Rust',
+  'Java',
+  'C#',
+  'Go',
   'PHP',
   'Ruby',
   'SQL'
