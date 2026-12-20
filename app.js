@@ -436,17 +436,38 @@ function autoApprovePending(cfg) {
   return changed;
 }
 
+function normalizeApp(app) {
+  if (!app) return app;
+  const rawL = app.languages;
+  const languages = Array.isArray(rawL)
+    ? rawL
+    : typeof rawL === 'string'
+    ? rawL.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+  const rawT = app.tags;
+  const tags = Array.isArray(rawT)
+    ? rawT
+    : typeof rawT === 'string'
+    ? rawT.split(',').map(s => s.trim()).filter(Boolean)
+    : [];
+  return {
+    ...app,
+    languages,
+    tags
+  };
+}
+
 function getAllApps() {
   const subs = loadSubmissions();
   const pending = subs.filter(s => s.status === 'pending');
   const approved = subs.filter(s => s.status === 'approved');
 
-  const approvedMerged = [...sampleApps, ...approved].map(a => ({
+  const approvedMerged = [...sampleApps, ...approved].map(a => normalizeApp({
     ...a,
     status: a.status || 'approved'
   }));
 
-  const pendingMerged = pending.map(p => ({
+  const pendingMerged = pending.map(p => normalizeApp({
     ...p,
     status: 'pending'
   }));
@@ -745,7 +766,7 @@ async function onAppsPage() {
   if (!out) return;
 
   // Fetch approved apps from backend worker
-  const backendApproved = await fetchBackendApps();
+  const backendApproved = (await fetchBackendApps()).map(normalizeApp);
 
   const { approved, pending } = getAllApps();
 
@@ -798,16 +819,27 @@ async function onAppsPage() {
     autoApprovePending(getAutoConfig());
 
     const q = (query?.value || '').trim().toLowerCase();
-    const lf = (lang?.value || '').trim();
-    const cf = (category?.value || '').trim();
+    const lf = (lang?.value || '').trim().toLowerCase();
+    const cf = (category?.value || '').trim().toLowerCase();
 
     let filtered = allMerged;
-    if (cf) filtered = filtered.filter(a => (a.tags || []).includes(cf));
-    if (lf) filtered = filtered.filter(a => (a.languages || []).includes(lf));
+    if (cf) {
+      filtered = filtered.filter(a => (a.tags || []).some(t => String(t).toLowerCase() === cf));
+    }
+    if (lf) {
+      filtered = filtered.filter(a => (a.languages || []).some(l => String(l).toLowerCase() === lf));
+    }
     if (q) {
-      filtered = filtered.filter(a =>
-        (a.name + a.description + (a.tags || []).join(' ') + (a.languages || []).join(' ')).toLowerCase().includes(q)
-      );
+      filtered = filtered.filter(a => {
+        const text = [
+          a.name || '',
+          a.description || '',
+          a.author || '',
+          ...(a.tags || []),
+          ...(a.languages || [])
+        ].join(' ').toLowerCase();
+        return text.includes(q);
+      });
     }
 
     // Sort: approved first, then by likes desc
@@ -1104,6 +1136,8 @@ function onAdminPage() {
       const subs = loadSubmissions();
       pending = subs.filter(s => s.status === 'pending');
     }
+
+    pending = pending.map(normalizeApp);
 
     autoStatus.textContent =
       `${backendOk ? '⚡ Backend Connected (D1)' : '💻 Local Demo Mode'}. ` +
