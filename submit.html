@@ -179,35 +179,13 @@
               <button type="button" id="languageButton" class="input" style="text-align: left; cursor: pointer; padding: 0.5rem;">Select programming languages...</button>
             </label>
             <div id="languageDropdown">
-              <label><input type="checkbox" value="Python" /> Python</label>
-              <label><input type="checkbox" value="JavaScript" /> JavaScript</label>
-              <label><input type="checkbox" value="TypeScript" /> TypeScript</label>
-              <label><input type="checkbox" value="Java" /> Java</label>
-              <label><input type="checkbox" value="C++" /> C++</label>
-              <label><input type="checkbox" value="C#" /> C#</label>
-              <label><input type="checkbox" value="Go" /> Go</label>
-              <label><input type="checkbox" value="Rust" /> Rust</label>
-              <label><input type="checkbox" value="PHP" /> PHP</label>
-              <label><input type="checkbox" value="Ruby" /> Ruby</label>
-              <label><input type="checkbox" value="Swift" /> Swift</label>
-              <label><input type="checkbox" value="Kotlin" /> Kotlin</label>
-              <label><input type="checkbox" value="R" /> R</label>
-              <label><input type="checkbox" value="Julia" /> Julia</label>
-              <label><input type="checkbox" value="Scala" /> Scala</label>
-              <label><input type="checkbox" value="Haskell" /> Haskell</label>
-              <label><input type="checkbox" value="Clojure" /> Clojure</label>
-              <label><input type="checkbox" value="Elixir" /> Elixir</label>
-              <label><input type="checkbox" value="Erlang" /> Erlang</label>
               <label><input type="checkbox" value="HTML" /> HTML</label>
               <label><input type="checkbox" value="CSS" /> CSS</label>
+              <label><input type="checkbox" value="JavaScript" /> JavaScript</label>
+              <label><input type="checkbox" value="TypeScript" /> TypeScript</label>
+              <label><input type="checkbox" value="PHP" /> PHP</label>
+              <label><input type="checkbox" value="Ruby" /> Ruby</label>
               <label><input type="checkbox" value="SQL" /> SQL</label>
-              <label><input type="checkbox" value="Dockerfile" /> Dockerfile</label>
-              <label><input type="checkbox" value="Shell" /> Shell</label>
-              <label><input type="checkbox" value="Bash" /> Bash</label>
-              <label><input type="checkbox" value="Perl" /> Perl</label>
-              <label><input type="checkbox" value="Lua" /> Lua</label>
-              <label><input type="checkbox" value="Dart" /> Dart</label>
-              <label><input type="checkbox" value="Groovy" /> Groovy</label>
             </div>
             <div id="selectedLanguages" class="selected-languages"></div>
             <input type="hidden" name="languages" id="languagesInput" />
@@ -309,6 +287,7 @@
           } else {
             selectedLanguages.delete(e.target.value);
           }
+          languageDropdown.classList.remove('open');
           updateSelectedLanguagesDisplay();
         });
       });
