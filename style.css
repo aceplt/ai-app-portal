@@ -61,11 +61,17 @@ h1, h2, h3, h4, .brand, .ep-heading {
 }
 .brand {
   font-size: 1.45rem;
-  text-transform: uppercase;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
+}
+.brand .tagline {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: none;
 }
 .brand span {
   color: var(--brand);
