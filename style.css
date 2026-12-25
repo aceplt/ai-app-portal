@@ -5,16 +5,16 @@
   --surface: #ffffff;
   --card: #ffffff;
   --card2: #f8fafc;
-  --text: #0f172a;
-  --text-heading: #000000;
+  --text: #2c323c; /* Light black / soft charcoal */
+  --text-heading: #222222; /* Light black for headings */
   --muted: #64748b;
   --brand: #ff5500; /* Vibrant Signal Orange */
   --brand-hover: #e04a00;
   --brand-light: #fff3eb;
   --border: #e2e8f0;
-  --border-bold: #0f172a;
+  --border-bold: #262b33;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-  --shadow-bold: 4px 4px 0px #0f172a;
+  --shadow-bold: 4px 4px 0px #262b33;
   --radius: 8px;
   --radius-sm: 4px;
 }
@@ -132,7 +132,7 @@ h1, h2, h3, h4, .brand, .ep-heading {
 
 /* Editorial Featured Box */
 .featured-editorial {
-  background: #000000;
+  background: #1a1e24; /* Soft dark charcoal */
   color: #ffffff;
   padding: 2.5rem;
   border-radius: var(--radius);
