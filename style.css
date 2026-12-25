@@ -1,22 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --bg: #f8fafc;
+  --bg: #f7f4ed; /* Refined Warm Beige / Linen */
   --surface: #ffffff;
   --surface-raised: #ffffff;
-  --surface-hover: #f1f5f9;
-  --text: #334155;
-  --text-heading: #0f172a;
-  --muted: #64748b;
+  --surface-hover: #f1ece2;
+  --text: #2e2a25;
+  --text-heading: #1c1916;
+  --muted: #6e675e;
   --brand: #f97316; /* Clean Modern Tech Orange */
   --brand-hover: #ea580c;
   --brand-light: #fff7ed;
   --brand-border: #fed7aa;
-  --border: #e2e8f0;
-  --border-focus: #cbd5e1;
-  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
-  --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.08), 0 6px 12px -4px rgba(15, 23, 42, 0.04);
+  --border: #e6e0d4;
+  --border-focus: #cdc5b5;
+  --shadow-sm: 0 1px 2px 0 rgba(28, 25, 22, 0.04);
+  --shadow: 0 4px 12px -2px rgba(28, 25, 22, 0.05), 0 2px 4px -2px rgba(28, 25, 22, 0.03);
+  --shadow-lg: 0 12px 28px -6px rgba(28, 25, 22, 0.08), 0 6px 12px -4px rgba(28, 25, 22, 0.04);
   --radius: 12px;
   --radius-sm: 8px;
   --radius-full: 9999px;
@@ -53,7 +53,7 @@ h1, h2, h3, h4, .brand, .card-head h1, .card-head h2 {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(247, 244, 237, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
@@ -106,7 +106,7 @@ h1, h2, h3, h4, .brand, .card-head h1, .card-head h2 {
   color: var(--text-heading);
 }
 .nav a.active {
-  background: #f1f5f9;
+  background: #eae4d7;
   color: var(--text-heading);
   font-weight: 700;
 }
@@ -377,9 +377,9 @@ h1, h2, h3, h4, .brand, .card-head h1, .card-head h2 {
   font-weight: 600;
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-full);
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  background: #f1ece2;
+  border: 1px solid var(--border);
+  color: #4a443c;
 }
 
 /* Inputs & Filters */
