@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Create App News — 5 Front-End Design Choices</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cabinet+Grotesk:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bar-bg: #0f172a;
+      --bar-text: #f8fafc;
+      --bar-accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f19;
+      color: #f1f5f9;
+      line-height: 1.5;
+    }
+
+    /* Top Switcher Bar */
+    #designBar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .bar-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--bar-text);
+      letter-spacing: -0.01em;
+    }
+    .bar-brand span {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 0.25rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.4rem 0.9rem;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .tab-btn:hover {
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: #38bdf8;
+      color: #04101e;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Container for Views */
+    .view-container {
+      display: none;
+      min-height: calc(100vh - 65px);
+    }
+    .view-container.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Design Specs Drawer */
+    .specs-banner {
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid;
+    }
+    .specs-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .spec-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* ========================================================= */
+    /* DESIGN 1: THE EDITORIAL PULSE (The Verge / TechCrunch)    */
+    /* ========================================================= */
+    #view1 {
+      background: #ffffff;
+      color: #111827;
+      font-family: 'Inter', sans-serif;
+    }
+    #view1 .specs-banner {
+      background: #fafafa;
+      border-color: #e5e7eb;
+      color: #374151;
+    }
+    #view1 .spec-pill { background: #fee2e2; color: #dc2626; }
+    #view1 .ep-header {
+      border-bottom: 3px solid #111827;
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #view1 .ep-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.85rem;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      color: #000;
+    }
+    #view1 .ep-logo span { color: #ff3b30; }
+    #view1 .ep-nav a {
+      color: #111827;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-left: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    #view1 .ep-main {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2.5rem;
+    }
+    @media (max-width: 900px) {
+      #view1 .ep-main { grid-template-columns: 1fr; }
+    }
+    #view1 .ep-hero {
+      background: #000;
+      color: #fff;
+      padding: 2.5rem;
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    #view1 .ep-tag {
+      background: #ff3b30;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: inline-block;
+      margin-bottom: 1rem;
+    }
+    #view1 .ep-hero h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.2rem;
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+    #view1 .ep-news-feed h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      border-bottom: 2px solid #000;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+    #view1 .ep-news-item {
+      padding: 1rem 0;
+      border-bottom: 1px solid #e5e7eb;
+      display: flex;
+      gap: 1rem;
+      align-items: baseline;
+    }
+    #view1 .ep-time { font-size: 0.8rem; font-weight: 700; color: #ff3b30; white-space: nowrap; }
+    #view1 .ep-title { font-weight: 700; font-size: 1.05rem; color: #111827; }
+    #view1 .ep-sidebar h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      text-transform: uppercase;
+      background: #111827;
+      color: #fff;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1rem;
+    }
+    #view1 .ep-app-card {
+      border: 2px solid #111827;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 4px 4px 0px #111827;
+      background: #fff;
+    }
+    #view1 .ep-app-header { display: flex; justify-content: space-between; align-items: start; }
+    #view1 .ep-upvote {
+      background: #ff3b30;
+      color: #fff;
+      border: 2px solid #000;
+      font-weight: 800;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      box-shadow: 2px 2px 0px #000;
+    }
+
+    /* ========================================================= */
+    /* DESIGN 2: THE MAKER'S BENTO (Product Hunt / Apple Bento)  */
+    /* ========================================================= */
+    #view2 {
+      background: #fbfbfa;
+      color: #1a1a1a;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    #view2 .specs-banner {
+      background: #fff;
+      border-color: #f0f0ed;
+      color: #4b5563;
+    }
+    #view2 .spec-pill { background: #ffedd5; color: #ea580c; }
+    #view2 .mb-header {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      padding: 1rem 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #view2 .mb-logo {
+      font-weight: 800;
+      font-size: 1.35rem;
+      color: #ff6154;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #view2 .mb-main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+    #view2 .bento-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 850px) {
+      #view2 .bento-grid { grid-template-columns: 1fr; }
+    }
+    #view2 .bento-hero {
+      background: linear-gradient(135deg, #fff5f2 0%, #fff 100%);
+      border: 1px solid #ffe1d8;
+      border-radius: 20px;
+      padding: 2rem;
+    }
+    #view2 .bento-tile {
+      background: #fff;
+      border: 1px solid #edece8;
+      border-radius: 20px;
+      padding: 1.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+    #view2 .app-row {
+      background: #fff;
+      border: 1px solid #edece8;
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    #view2 .app-row:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    }
+    #view2 .mb-upvote-box {
+      border: 1px solid #edece8;
+      background: #fff;
+      border-radius: 12px;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-weight: 700;
+      color: #4b5563;
+      cursor: pointer;
+      min-width: 60px;
+    }
+    #view2 .mb-upvote-box.voted {
+      background: #ff6154;
+      color: #fff;
+      border-color: #ff6154;
+    }
+
+    /* ========================================================= */
+    /* DESIGN 3: OBSIDIAN PRECISION (Linear / Vercel Dark Minimal)*/
+    /* ========================================================= */
+    #view3 {
+      background: #08090a;
+      color: #f7f8f8;
+      font-family: 'Inter', sans-serif;
+    }
+    #view3 .specs-banner {
+      background: #0f1011;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #8a8f98;
+    }
+    #view3 .spec-pill { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.3); }
+    #view3 .op-header {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #view3 .op-logo {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #view3 .op-logo-pill {
+      background: #5e6ad2;
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+    #view3 .op-command-bar {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      color: #8a8f98;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      max-width: 500px;
+      margin: 2rem auto;
+    }
+    #view3 .op-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1rem;
+    }
+    #view3 .op-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: all 0.2s;
+    }
+    #view3 .op-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    #view3 .op-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      color: #94a3b8;
+    }
+
+    /* ========================================================= */
+    /* DESIGN 4: THE SIGNAL WIRE (Hacker News / Brutalist Clean) */
+    /* ========================================================= */
+    #view4 {
+      background: #f6f6ef;
+      color: #222222;
+      font-family: Verdana, Geneva, sans-serif;
+    }
+    #view4 .specs-banner {
+      background: #e8e8df;
+      border-color: #d1d1c7;
+      color: #333;
+      font-family: -apple-system, sans-serif;
+    }
+    #view4 .spec-pill { background: #ff7700; color: #fff; }
+    #view4 .hn-container {
+      max-width: 1050px;
+      margin: 1.5rem auto;
+      background: #f6f6ef;
+      border-top: 3px solid #ff6600;
+      padding: 0.5rem 1rem;
+    }
+    #view4 .hn-header {
+      background: #ff6600;
+      color: #000;
+      padding: 0.4rem 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    #view4 .hn-header a {
+      color: #222;
+      text-decoration: none;
+      font-weight: normal;
+      font-size: 0.85rem;
+    }
+    #view4 .hn-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      padding: 0.5rem 0.25rem;
+      border-bottom: 1px solid #ecece2;
+      font-size: 0.92rem;
+    }
+    #view4 .hn-vote {
+      color: #828282;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+    #view4 .hn-title {
+      font-weight: 600;
+      color: #000;
+      text-decoration: none;
+    }
+    #view4 .hn-meta {
+      font-size: 0.75rem;
+      color: #828282;
+      margin-top: 0.15rem;
+    }
+
+    /* ========================================================= */
+    /* DESIGN 5: THE AI TERMINAL (Bloomberg / Perplexity Market)  */
+    /* ========================================================= */
+    #view5 {
+      background: #0a0e17;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+    #view5 .specs-banner {
+      background: #111827;
+      border-color: #1f2937;
+      color: #94a3b8;
+    }
+    #view5 .spec-pill { background: #064e3b; color: #34d399; }
+    #view5 .term-header {
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #view5 .term-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr 320px;
+      gap: 1px;
+      background: #1e293b;
+      min-height: 80vh;
+    }
+    @media (max-width: 1024px) {
+      #view5 .term-layout { grid-template-columns: 1fr; }
+    }
+    #view5 .term-pane {
+      background: #0a0e17;
+      padding: 1.25rem;
+    }
+    #view5 .term-live-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      color: #10b981;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    #view5 .term-dot {
+      width: 7px;
+      height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Global Design Selector -->
+  <div id="designBar">
+    <div class="bar-brand">
+      <span>AI Create App News</span> · 5 Front-End Choices
+    </div>
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="switchDesign(1)">1. Editorial Pulse</button>
+      <button class="tab-btn" onclick="switchDesign(2)">2. Maker Bento</button>
+      <button class="tab-btn" onclick="switchDesign(3)">3. Obsidian Precision</button>
+      <button class="tab-btn" onclick="switchDesign(4)">4. Signal Wire</button>
+      <button class="tab-btn" onclick="switchDesign(5)">5. AI Terminal</button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- OPTION 1: THE EDITORIAL PULSE                             -->
+  <!-- ========================================================== -->
+  <div id="view1" class="view-container active">
+    <div class="specs-banner">
+      <div class="specs-badges">
+        <span class="spec-pill">THE VERGE / TECHCRUNCH STYLE</span>
+        <strong>Palette:</strong> High-contrast Black/White + Electric Coral (#FF3B30)
+        · <strong>Typography:</strong> Syne Display + Inter
+      </div>
+      <div><strong>Best For:</strong> High editorial authority, news SEO, visual impact.</div>
+    </div>
+
+    <header class="ep-header">
+      <div class="ep-logo">AI CREATE <span>PULSE</span></div>
+      <nav class="ep-nav">
+        <a href="#news">Daily News</a>
+        <a href="#directory">Apps Directory</a>
+        <a href="#leaderboard">Top Ranked</a>
+        <a href="#submit" style="color: #ff3b30;">+ Submit App</a>
+      </nav>
+    </header>
+
+    <main class="ep-main">
+      <div>
+        <div class="ep-hero">
+          <span class="ep-tag">Cover Story · Analysis</span>
+          <h2>Autonomous Web Agents Shatter Benchmark Records in Multi-Step Workflow Tests</h2>
+          <p style="color: #ccc; font-size: 1.05rem;">New evaluations show specialized routing models cutting execution costs by 82% while maintaining human-level frontend completion rates.</p>
+        </div>
+
+        <div class="ep-news-feed">
+          <h3>The Intelligence Wire</h3>
+          <div class="ep-news-item">
+            <span class="ep-time">10m ago</span>
+            <div>
+              <div class="ep-title">Anthropic releases Claude 3.7 Sonnet with hybrid reasoning controls</div>
+              <div style="font-size: 0.85rem; color: #666;">Analysis of reasoning tokens, latency benchmarks, and developer impact.</div>
+            </div>
+          </div>
+          <div class="ep-news-item">
+            <span class="ep-time">42m ago</span>
+            <div>
+              <div class="ep-title">OpenAI updates Operator tool integration with local environment sandboxing</div>
+              <div style="font-size: 0.85rem; color: #666;">Developers can now mount secure POSIX containers directly into agent loops.</div>
+            </div>
+          </div>
+          <div class="ep-news-item">
+            <span class="ep-time">1h ago</span>
+            <div>
+              <div class="ep-title">Cloudflare announces zero-latency Vectorize streaming for edge agents</div>
+              <div style="font-size: 0.85rem; color: #666;">Global D1 + Workers sync reduces model context loading to sub-20ms.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep-sidebar">
+        <h3>Trending Community Apps</h3>
+        <div class="ep-app-card">
+          <div class="ep-app-header">
+            <div>
+              <h4 style="font-size: 1.15rem; font-weight: 800;">PortalGenius AI</h4>
+              <div style="font-size: 0.82rem; color: #666; margin: 0.25rem 0;">Instant AI app directories with Cloudflare D1</div>
+            </div>
+            <button class="ep-upvote" onclick="upvote(this, 284)">▲ 284</button>
+          </div>
+          <div style="margin-top: 0.75rem; display: flex; gap: 0.4rem; font-size: 0.75rem; font-weight: 700;">
+            <span style="background: #f3f4f6; padding: 2px 6px;">TypeScript</span>
+            <span style="background: #f3f4f6; padding: 2px 6px;">Web App</span>
+          </div>
+        </div>
+
+        <div class="ep-app-card">
+          <div class="ep-app-header">
+            <div>
+              <h4 style="font-size: 1.15rem; font-weight: 800;">Hermes Relay Bot</h4>
+              <div style="font-size: 0.82rem; color: #666; margin: 0.25rem 0;">Multi-channel bot bridge for local agent teams</div>
+            </div>
+            <button class="ep-upvote" onclick="upvote(this, 192)">▲ 192</button>
+          </div>
+          <div style="margin-top: 0.75rem; display: flex; gap: 0.4rem; font-size: 0.75rem; font-weight: 700;">
+            <span style="background: #f3f4f6; padding: 2px 6px;">Python</span>
+            <span style="background: #f3f4f6; padding: 2px 6px;">Bot</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- OPTION 2: THE MAKER'S BENTO                               -->
+  <!-- ========================================================== -->
+  <div id="view2" class="view-container">
+    <div class="specs-banner">
+      <div class="specs-badges">
+        <span class="spec-pill">PRODUCT HUNT / APPLE BENTO STYLE</span>
+        <strong>Palette:</strong> Warm Off-White + Sunset Coral (#FF6154)
+        · <strong>Typography:</strong> Plus Jakarta Sans
+      </div>
+      <div><strong>Best For:</strong> Daily maker launches, community upvoting, viral tool discovery.</div>
+    </div>
+
+    <header class="mb-header">
+      <div class="mb-logo">
+        <div style="background: #ff6154; color: #fff; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800;">P</div>
+        AI Create App News
+      </div>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <input type="text" placeholder="Search AI apps, news, models…" style="padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 9999px; width: 280px; font-size: 0.85rem;">
+        <button style="background: #ff6154; color: #fff; border: none; padding: 0.5rem 1.1rem; border-radius: 9999px; font-weight: 700; font-size: 0.85rem; cursor: pointer;">+ Submit Launch</button>
+      </div>
+    </header>
+
+    <main class="mb-main">
+      <div class="bento-grid">
+        <div class="bento-hero">
+          <span style="background: #ffedd5; color: #ea580c; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.6rem; border-radius: 9999px;">FEATURED PRODUCT OF THE DAY</span>
+          <h2 style="font-size: 2rem; font-weight: 800; margin: 0.75rem 0 0.5rem 0;">VibeCoder Pro: Instant full-stack prototypes from voice memos</h2>
+          <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 1.25rem;">Turn 30-second audio thoughts into fully deployed Next.js apps with Cloudflare backend bindings in seconds.</p>
+          <div style="display: flex; gap: 0.75rem; align-items: center;">
+            <button style="background: #ff6154; color: #fff; border: none; padding: 0.6rem 1.25rem; border-radius: 12px; font-weight: 700; cursor: pointer;">▲ Upvote · 439</button>
+            <button style="background: #fff; border: 1px solid #ddd; padding: 0.6rem 1rem; border-radius: 12px; font-weight: 600; cursor: pointer;">View Live Demo ↗</button>
+          </div>
+        </div>
+
+        <div class="bento-tile">
+          <h3 style="font-size: 1.1rem; font-weight: 800; margin-bottom: 0.75rem;">Top AI Headlines</h3>
+          <div style="font-size: 0.88rem; margin-bottom: 0.75rem; line-height: 1.4;"><strong>Google Antigravity:</strong> CLI launches unified subagent orchestration</div>
+          <div style="font-size: 0.88rem; margin-bottom: 0.75rem; line-height: 1.4;"><strong>Open-source:</strong> DeepSeek V3 reaches 80% market share on self-hosted inference</div>
+          <a href="#" style="color: #ff6154; font-weight: 700; font-size: 0.85rem; text-decoration: none;">Browse all 48 news briefs →</a>
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.2rem; font-weight: 800; margin-bottom: 1rem;">Today’s Top Community Submissions</h3>
+
+      <div class="app-row">
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <div style="width: 48px; height: 48px; background: #e0f2fe; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">⚡</div>
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem;">EdgeVector DB</div>
+            <div style="color: #6b7280; font-size: 0.85rem;">Lightweight embedded vector storage with zero external dependencies</div>
+            <div style="display: flex; gap: 0.4rem; margin-top: 0.35rem;">
+              <span style="background: #f3f4f6; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Rust</span>
+              <span style="background: #f3f4f6; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Plugin</span>
+            </div>
+          </div>
+        </div>
+        <div class="mb-upvote-box" onclick="toggleUpvoteBox(this, 182)">
+          <span>▲</span>
+          <span class="count">182</span>
+        </div>
+      </div>
+
+      <div class="app-row">
+        <div style="display: flex; gap: 1rem; align-items: center;">
+          <div style="width: 48px; height: 48px; background: #fef3c7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">🎮</div>
+          <div>
+            <div style="font-weight: 700; font-size: 1.05rem;">Neural Arcade</div>
+            <div style="color: #6b7280; font-size: 0.85rem;">Interactive physics games generated real-time by LLM world simulators</div>
+            <div style="display: flex; gap: 0.4rem; margin-top: 0.35rem;">
+              <span style="background: #f3f4f6; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">JavaScript</span>
+              <span style="background: #f3f4f6; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Game</span>
+            </div>
+          </div>
+        </div>
+        <div class="mb-upvote-box" onclick="toggleUpvoteBox(this, 145)">
+          <span>▲</span>
+          <span class="count">145</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- OPTION 3: OBSIDIAN PRECISION                              -->
+  <!-- ========================================================== -->
+  <div id="view3" class="view-container">
+    <div class="specs-banner">
+      <div class="specs-badges">
+        <span class="spec-pill">LINEAR / VERCEL / RAYCAST STYLE</span>
+        <strong>Palette:</strong> Obsidian (#08090A) + Indigo Glow (#5E6AD2)
+        · <strong>Typography:</strong> Inter + JetBrains Mono
+      </div>
+      <div><strong>Best For:</strong> Engineers, AI builders, dark-mode SaaS lovers, high polish.</div>
+    </div>
+
+    <header class="op-header">
+      <div class="op-logo">
+        <div class="op-logo-pill"></div>
+        <span>AI Create App News</span>
+      </div>
+      <div style="display: flex; gap: 1.5rem; font-size: 0.85rem; color: #8a8f98;">
+        <span style="color: #fff; cursor: pointer;">Explore</span>
+        <span style="cursor: pointer;">News</span>
+        <span style="cursor: pointer;">Leaderboard</span>
+        <span style="cursor: pointer;">Submit ⌘N</span>
+      </div>
+    </header>
+
+    <div class="op-command-bar">
+      <span>🔍</span>
+      <span>Search 3,200+ AI applications, benchmarks, and releases…</span>
+      <span style="margin-left: auto; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.7rem;">⌘K</span>
+    </div>
+
+    <main class="op-grid">
+      <div class="op-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+          <h4 style="font-weight: 600; font-size: 1.05rem;">Cortex Sandbox</h4>
+          <span class="op-tag">Python</span>
+        </div>
+        <p style="color: #8a8f98; font-size: 0.85rem; margin-bottom: 1rem;">Isolated container execution environment with instant freeze-and-resume capability.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+          <span style="color: #5e6ad2;">github.com/cortex/sandbox</span>
+          <button style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer;" onclick="upvote(this, 312)">▲ 312</button>
+        </div>
+      </div>
+
+      <div class="op-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+          <h4 style="font-weight: 600; font-size: 1.05rem;">WasmAgent</h4>
+          <span class="op-tag">Rust</span>
+        </div>
+        <p style="color: #8a8f98; font-size: 0.85rem; margin-bottom: 1rem;">Microsecond-start WebAssembly sandboxes for AI agent tool calling inside browser tabs.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+          <span style="color: #5e6ad2;">wasmagent.dev</span>
+          <button style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer;" onclick="upvote(this, 268)">▲ 268</button>
+        </div>
+      </div>
+
+      <div class="op-card">
+        <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
+          <h4 style="font-weight: 600; font-size: 1.05rem;">Neural Diff Engine</h4>
+          <span class="op-tag">Go</span>
+        </div>
+        <p style="color: #8a8f98; font-size: 0.85rem; margin-bottom: 1rem;">Semantic code reviews that surface logic vulnerabilities instead of syntax nits.</p>
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+          <span style="color: #5e6ad2;">diff.neural.io</span>
+          <button style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 0.35rem 0.75rem; border-radius: 6px; cursor: pointer;" onclick="upvote(this, 195)">▲ 195</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- OPTION 4: THE SIGNAL WIRE                                 -->
+  <!-- ========================================================== -->
+  <div id="view4" class="view-container">
+    <div class="specs-banner">
+      <div class="specs-badges">
+        <span class="spec-pill">HACKER NEWS / SWISS BRUTALIST STYLE</span>
+        <strong>Palette:</strong> Warm Paper (#F6F6EF) + Signal Orange (#FF6600)
+        · <strong>Typography:</strong> Verdana + Monospace
+      </div>
+      <div><strong>Best For:</strong> Maximum signal density, zero load lag, tech purists.</div>
+    </div>
+
+    <div class="hn-container">
+      <div class="hn-header">
+        <span style="border: 1px solid #fff; padding: 1px 4px; font-family: monospace; font-weight: bold; color: #fff;">A</span>
+        <strong>AI Create App News</strong>
+        <a href="#">new</a> | <a href="#">top apps</a> | <a href="#">news feed</a> | <a href="#">submit</a>
+      </div>
+
+      <div style="padding: 0.75rem 0;">
+        <div class="hn-row">
+          <span style="color: #999;">1.</span>
+          <span class="hn-vote" onclick="upvoteText(this)">▲</span>
+          <div>
+            <a href="#" class="hn-title">Show AI: Hermes Wear OS – agent voice interface over Tailscale</a>
+            <span style="color: #828282; font-size: 0.78rem;"> (github.com/borealBytes)</span>
+            <div class="hn-meta">241 points by vantkiewicz 3 hours ago | 64 comments | [Web App, Rust]</div>
+          </div>
+        </div>
+
+        <div class="hn-row">
+          <span style="color: #999;">2.</span>
+          <span class="hn-vote" onclick="upvoteText(this)">▲</span>
+          <div>
+            <a href="#" class="hn-title">Why we migrated our multi-agent gateway to Cloudflare Workers and D1</a>
+            <span style="color: #828282; font-size: 0.78rem;"> (aicreateappnews.com)</span>
+            <div class="hn-meta">189 points by builder 5 hours ago | 88 comments | [Architecture]</div>
+          </div>
+        </div>
+
+        <div class="hn-row">
+          <span style="color: #999;">3.</span>
+          <span class="hn-vote" onclick="upvoteText(this)">▲</span>
+          <div>
+            <a href="#" class="hn-title">Show AI: StockGems – Local LLM financial statement balance-sheet analyzer</a>
+            <span style="color: #828282; font-size: 0.78rem;"> (stockgems.app)</span>
+            <div class="hn-meta">142 points by aceplt 6 hours ago | 31 comments | [Python, Finance]</div>
+          </div>
+        </div>
+
+        <div class="hn-row">
+          <span style="color: #999;">4.</span>
+          <span class="hn-vote" onclick="upvoteText(this)">▲</span>
+          <div>
+            <a href="#" class="hn-title">Google Antigravity CLI 1.6: Subagents, MCP tools, and headless OAuth</a>
+            <span style="color: #828282; font-size: 0.78rem;"> (antigravity.google)</span>
+            <div class="hn-meta">128 points by geminidev 8 hours ago | 42 comments | [News]</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- OPTION 5: THE AI TERMINAL                                 -->
+  <!-- ========================================================== -->
+  <div id="view5" class="view-container">
+    <div class="specs-banner">
+      <div class="specs-badges">
+        <span class="spec-pill">BLOOMBERG / PERPLEXITY TERMINAL STYLE</span>
+        <strong>Palette:</strong> Deep Navy (#0A0E17) + Emerald (#10B981) + Amber (#F59E0B)
+        · <strong>Typography:</strong> Newsreader Serif + IBM Plex Mono
+      </div>
+      <div><strong>Best For:</strong> Serious analysts, VCs, multi-column dashboard monitoring.</div>
+    </div>
+
+    <header class="term-header">
+      <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem;">
+        <span style="color: #38bdf8;">TERMINAL //</span>
+        <span>AI.CREATE.NEWS</span>
+      </div>
+      <div class="term-live-tag">
+        <span class="term-dot"></span>
+        LIVE FEED STREAMING (12ms)
+      </div>
+    </header>
+
+    <div class="term-layout">
+      <!-- Left Pane: Intelligence Filters -->
+      <div class="term-pane">
+        <h4 style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 1rem;">Sectors / Stacks</h4>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.85rem;">
+          <div style="background: rgba(56, 189, 248, 0.1); color: #38bdf8; padding: 0.4rem 0.6rem; border-radius: 4px; cursor: pointer;">▸ All Intelligence</div>
+          <div style="padding: 0.4rem 0.6rem; color: #94a3b8; cursor: pointer;">▸ Autonomous Agents (142)</div>
+          <div style="padding: 0.4rem 0.6rem; color: #94a3b8; cursor: pointer;">▸ Coding & DevTools (289)</div>
+          <div style="padding: 0.4rem 0.6rem; color: #94a3b8; cursor: pointer;">▸ Edge & Serverless (94)</div>
+          <div style="padding: 0.4rem 0.6rem; color: #94a3b8; cursor: pointer;">▸ Local / Open Weights (118)</div>
+        </div>
+      </div>
+
+      <!-- Center Pane: Real-Time Intelligence Wire -->
+      <div class="term-pane" style="border-left: 1px solid #1e293b; border-right: 1px solid #1e293b;">
+        <div style="border-bottom: 1px solid #1e293b; padding-bottom: 1rem; margin-bottom: 1.25rem;">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: #f59e0b;">MARKET SHIFT // BREAKING</span>
+          <h2 style="font-family: 'Newsreader', serif; font-size: 1.85rem; line-height: 1.25; margin: 0.4rem 0;">Inference Economics Invert: Local Quantized Models Surpass Cloud API Latency</h2>
+          <p style="color: #94a3b8; font-size: 0.92rem;">Benchmarking 12 edge environments against centralized provider clusters reveals a 3.4x throughput leap.</p>
+        </div>
+
+        <h4 style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 0.75rem;">Verified App Deployments</h4>
+
+        <div style="border: 1px solid #1e293b; padding: 1rem; margin-bottom: 0.75rem; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between;">
+            <div>
+              <strong>QuantEngine X</strong>
+              <div style="color: #94a3b8; font-size: 0.82rem;">High-speed GGUF quantizer for real-time edge streaming</div>
+            </div>
+            <span style="color: #10b981; font-family: monospace; font-weight: bold;">+28% Vol</span>
+          </div>
+          <div style="margin-top: 0.5rem; display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span style="color: #64748b;">Languages: C++, Python · Tags: web app</span>
+            <button style="background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 2px 8px; border-radius: 4px; cursor: pointer;" onclick="upvote(this, 142)">▲ Vote 142</button>
+          </div>
+        </div>
+
+        <div style="border: 1px solid #1e293b; padding: 1rem; margin-bottom: 0.75rem; border-radius: 6px;">
+          <div style="display: flex; justify-content: space-between;">
+            <div>
+              <strong>AuditGuard AI</strong>
+              <div style="color: #94a3b8; font-size: 0.82rem;">Continuous Dependabot and vulnerability gatekeeper for GitHub PRs</div>
+            </div>
+            <span style="color: #10b981; font-family: monospace; font-weight: bold;">+19% Vol</span>
+          </div>
+          <div style="margin-top: 0.5rem; display: flex; justify-content: space-between; font-size: 0.75rem;">
+            <span style="color: #64748b;">Languages: TypeScript · Tags: plugin</span>
+            <button style="background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 2px 8px; border-radius: 4px; cursor: pointer;" onclick="upvote(this, 98)">▲ Vote 98</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Pane: Market Movers -->
+      <div class="term-pane">
+        <h4 style="font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; margin-bottom: 1rem;">24H Upvote Velocity</h4>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; display: flex; flex-direction: column; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.4rem;">
+            <span>1. PortalGenius</span>
+            <span style="color: #10b981;">▲ +112</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.4rem;">
+            <span>2. Hermes Relay</span>
+            <span style="color: #10b981;">▲ +89</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.4rem;">
+            <span>3. Cortex Sandbox</span>
+            <span style="color: #10b981;">▲ +74</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid #1e293b; padding-bottom: 0.4rem;">
+            <span>4. WasmAgent</span>
+            <span style="color: #10b981;">▲ +61</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchDesign(num) {
+      document.querySelectorAll('.view-container').forEach((el, idx) => {
+        el.classList.toggle('active', idx + 1 === num);
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === num);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function upvote(btn, count) {
+      if (btn.dataset.voted) return;
+      btn.dataset.voted = 'true';
+      const newCount = count + 1;
+      btn.textContent = '▲ ' + newCount;
+      btn.style.opacity = '0.9';
+    }
+
+    function toggleUpvoteBox(box, count) {
+      if (box.classList.contains('voted')) return;
+      box.classList.add('voted');
+      box.querySelector('.count').textContent = count + 1;
+    }
+
+    function upvoteText(el) {
+      el.style.color = '#ff6600';
+      el.style.fontWeight = 'bold';
+    }
+  </script>
+</body>
+</html>
