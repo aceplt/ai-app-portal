@@ -3,65 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AI Create App News</title>
+    <title>AI Create App News — Editorial Pulse</title>
     <link rel="stylesheet" href="./style.css" />
-    <meta name="description" content="Latest AI news and community app submissions" />
+    <meta name="description" content="The intelligence wire and community app directory for autonomous AI builders" />
   </head>
   <body>
     <header class="topbar">
       <div class="container topbar-inner">
-        <a class="brand" href="./index.html">AI Create App News</a>
+        <a class="brand" href="./index.html">AI CREATE <span>PULSE</span></a>
         <nav class="nav">
-          <a href="./index.html">Home</a>
+          <a href="./index.html" class="active">Home</a>
           <a href="./news.html">AI News</a>
-          <a href="./apps.html">Apps</a>
-          <a href="./submit.html" class="cta">Submit App</a>
+          <a href="./apps.html">Apps Directory</a>
+          <a href="./submit.html" class="cta">+ Submit App</a>
         </nav>
       </div>
     </header>
 
     <main class="container">
       <section class="hero">
-        <h1>Latest AI News + Community Apps</h1>
-        <p>Discover new models, tools, and the apps built with them. Submit your app and get featured when approved.</p>
-        <div class="hero-actions">
-          <a class="btn" href="./submit.html">Submit your app</a>
-          <a class="btn btn-ghost" href="./apps.html">Browse apps</a>
+        <h1>Autonomous AI News & Community Directory</h1>
+        <p>Real-time intelligence on new models, agent architectures, and community-voted AI applications.</p>
+      </section>
+
+      <!-- Featured Editorial Cover Story -->
+      <section class="featured-editorial">
+        <span class="featured-tag">Cover Story · Industry Shift</span>
+        <h2>Autonomous Web Agents Shatter Benchmark Records in Multi-Step Workflow Tests</h2>
+        <p>Evaluations across leading model providers show specialized agent routing cutting latency and execution costs by 82% while maintaining human-level task completion.</p>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+          <a class="btn" style="background: var(--brand); border-color: #000;" href="./news.html">Read Full Briefing →</a>
+          <a class="btn btn-ghost" style="color: #fff; background: transparent; border-color: rgba(255,255,255,0.3);" href="./apps.html">Explore Tested Apps</a>
         </div>
       </section>
 
       <section class="grid-2">
+        <!-- Left: The Intelligence Wire (News) -->
         <div class="card">
           <div class="card-head">
-            <h2>Latest AI News</h2>
-            <a class="link" href="./news.html">View all →</a>
+            <h2>The Intelligence Wire</h2>
+            <a class="link" href="./news.html">All Briefs →</a>
           </div>
           <div id="newsList" class="list"></div>
         </div>
 
+        <!-- Right: Community App Directory -->
         <div class="card">
           <div class="card-head">
-            <h2>Latest Apps</h2>
-            <a class="link" href="./apps.html">View all →</a>
+            <h2>Trending Community Apps</h2>
+            <a class="link" href="./apps.html">Full Directory →</a>
           </div>
           <div id="appsList" class="list"></div>
         </div>
       </section>
 
+      <!-- How it Works & Submission Guidelines -->
       <section class="card card-wide">
         <div class="card-head">
-          <h2>How it works</h2>
+          <h2>Submission Pipeline & Community Curation</h2>
         </div>
         <ol class="steps">
-          <li>AI News auto-pulls from sources (after backend is connected).</li>
-          <li>Users submit apps with languages + links.</li>
-          <li>Admins approve submissions.</li>
-          <li>Approved apps appear in the directory.</li>
+          <li><strong>Automated GitHub Security Check:</strong> Submitters verify repositories against GitHub's Dependabot and vulnerability alerts before entry.</li>
+          <li><strong>Community Voting:</strong> Visitors like apps directly in the directory. Submissions reach the community threshold to be featured.</li>
+          <li><strong>Real-Time Synchronization:</strong> All listings and like counts sync to high-speed Cloudflare Workers & D1 edge database.</li>
         </ol>
       </section>
 
       <footer class="footer">
-        <div class="muted">© <span id="year"></span> AI Create App News</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div class="brand" style="font-size: 1.1rem;">AI CREATE <span>PULSE</span></div>
+          <div class="muted">© <span id="year"></span> AI Create App News · Powered by Cloudflare Workers & D1</div>
+        </div>
       </footer>
     </main>
 

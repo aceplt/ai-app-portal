@@ -675,17 +675,43 @@ function renderApps(list, container, { enableLikes = true, onLike = null, onRevi
   });
 }
 
-function onIndexPage() {
+async function onIndexPage() {
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 
   const newsOut = document.getElementById('newsList');
-  if (newsOut) renderNews(sampleNews.slice(0, 3), newsOut);
+  if (newsOut) renderNews(sampleNews.slice(0, 5), newsOut);
 
   const appsOut = document.getElementById('appsList');
   if (appsOut) {
+    const backendApproved = (await fetchBackendApps()).map(normalizeApp);
     const { approved } = getAllApps();
-    renderApps(approved.slice(0, 4), appsOut, { enableLikes: false });
+    const all = [...backendApproved, ...approved.map(normalizeApp)];
+    const known = new Set();
+    const list = [];
+    for (const a of all) {
+      if (!known.has(a.id)) {
+        known.add(a.id);
+        list.push(a);
+      }
+    }
+    // Sort by like count descending
+    list.sort((a, b) => getLikeCount(b.id, b.likes) - getLikeCount(a.id, a.likes));
+    renderApps(list.slice(0, 6), appsOut, {
+      enableLikes: true,
+      onLike: async (appId) => {
+        const likes = loadLikes();
+        likes[appId] = (Number(likes[appId] || 0) + 1);
+        saveLikes(likes);
+
+        const likedSet = loadLikedSet();
+        likedSet.add(appId);
+        saveLikedSet(likedSet);
+
+        await sendLikeToBackend(appId);
+        onIndexPage();
+      }
+    });
   }
 }
 
